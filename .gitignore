@@ -226,3 +226,7 @@ logs/
 # DuckDB
 *.duckdb
 *.duckdb.wal
+
+# Raw data pulls (bronze landing zone) - not committed, regenerate via scripts/fetch_311_cases.py
+data/
+.DS_Store

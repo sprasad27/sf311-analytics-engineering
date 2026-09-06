@@ -1,0 +1,57 @@
+version: 2
+
+sources:
+  - name: sf311
+    database: dev
+    schema: raw
+    description: >
+      Raw SF 311 case data landed from the DataSF Socrata API
+      (dataset vw6y-z8j6), covering cases requested between
+      2021-01-01 and 2023-12-31. This is the untouched bronze layer --
+      see scripts/fetch_311_cases.py for the ingestion logic. No
+      casting, renaming, or cleaning happens here on purpose.
+    tables:
+      - name: raw_311_cases
+        description: >
+          One row per SF 311 service request case, exactly as returned
+          by the API. Every column landed as VARCHAR because Socrata
+          serializes all fields as JSON strings regardless of their
+          declared type on the dataset's own metadata page -- casting
+          to real types happens in the staging models, not here.
+        columns:
+          - name: service_request_id
+            description: Unique identifier for the 311 case.
+          - name: requested_datetime
+            description: Timestamp the case was opened (case creation date).
+          - name: closed_date
+            description: Timestamp the case was closed, if it has been.
+          - name: updated_datetime
+            description: Timestamp of the most recent update to the case.
+          - name: status_description
+            description: Current status of the case (e.g. Open, Closed).
+          - name: agency_responsible
+            description: City agency responsible for resolving the case.
+          - name: service_name
+            description: High-level case category (e.g. Street and Sidewalk Cleaning).
+          - name: service_subtype
+            description: More specific request type within the category.
+          - name: supervisor_district
+            description: >
+              Current supervisor district for the case location. Retroactively
+              updated after the April 2022 redistricting -- handled as a
+              slowly changing dimension in Phase 7.
+          - name: bos_2012
+            description: >
+              Legacy Board of Supervisors district (2012 boundary lines),
+              landed alongside supervisor_district. Worth investigating
+              when we build the SCD2 model in Phase 7.
+          - name: lat
+            description: Latitude of the case location. Can be missing.
+          - name: long
+            description: Longitude of the case location. Can be missing.
+          - name: point_geom
+            description: >
+              GeoJSON-style struct with typed double[] coordinates -- the
+              one column in this table that isn't a plain varchar.
+          - name: source
+            description: Channel the case was submitted through (phone, app, website, etc).
